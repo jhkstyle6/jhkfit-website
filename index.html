@@ -89,10 +89,7 @@
 
     <section class="funnel-video">
       <div class="video-shell" id="introVideoShell">
-        <video class="video-player" autoplay muted loop playsinline preload="auto">
-          <source src="https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.mobile.aspect.ratio.mp4" media="(max-width: 900px)" type="video/mp4">
-          <source src="https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.website.mp4" type="video/mp4">
-        </video>
+        <video class="video-player" autoplay muted loop playsinline preload="auto"></video>
         <button class="video-play-button" type="button" aria-label="Play video" hidden>
           <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         </button>
@@ -393,6 +390,14 @@
       if (!shell) return;
       var video = shell.querySelector('.video-player');
       var playButton = shell.querySelector('.video-play-button');
+      var desktopSrc = 'https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.website.mp4';
+      var mobileSrc = 'https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.mobile.aspect.ratio.mp4';
+      var breakpoint = 900;
+      // Picking the source via <source media> and letting the browser sort it
+      // out is unreliable on Safari (it doesn't consistently honor the media
+      // attribute on <video><source> the way Chrome does), so JS sets
+      // video.src explicitly instead - on load and on every resize.
+      var isMobile = null;
 
       function tryPlay() {
         var attempt = video.play();
@@ -405,46 +410,34 @@
         }
       }
 
-      playButton.addEventListener('click', function () {
-        tryPlay();
-      });
-
-      tryPlay();
-    })();
-
-    (function () {
-      var shell = document.getElementById('introVideoShell');
-      if (!shell) return;
-      var video = shell.querySelector('.video-player');
-      var desktopSrc = 'https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.website.mp4';
-      var mobileSrc = 'https://github.com/jhkstyle6/jhkfit-website/releases/download/assets-v1/Competition.reel.for.mobile.aspect.ratio.mp4';
-      var breakpoint = 900;
-      var isMobile = window.innerWidth <= breakpoint;
-
-      function swapSrc(toMobile) {
+      function setSrc(toMobile) {
+        if (toMobile === isMobile) return;
         isMobile = toMobile;
-        var nextSrc = toMobile ? mobileSrc : desktopSrc;
         var wasPlaying = !video.paused;
         shell.classList.add('is-switching');
         video.addEventListener('loadeddata', function onLoaded() {
           video.removeEventListener('loadeddata', onLoaded);
           shell.classList.remove('is-switching');
         });
-        video.src = nextSrc;
+        video.src = toMobile ? mobileSrc : desktopSrc;
         video.load();
         if (wasPlaying) {
-          video.play().catch(function () {});
+          tryPlay();
         }
       }
+
+      playButton.addEventListener('click', function () {
+        tryPlay();
+      });
+
+      setSrc(window.innerWidth <= breakpoint);
+      tryPlay();
 
       var resizeTimer;
       window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () {
-          var shouldBeMobile = window.innerWidth <= breakpoint;
-          if (shouldBeMobile !== isMobile) {
-            swapSrc(shouldBeMobile);
-          }
+          setSrc(window.innerWidth <= breakpoint);
         }, 150);
       });
     })();
