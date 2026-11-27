@@ -822,9 +822,13 @@ form .btn { border: 0; cursor: pointer; }
   plain width one below (which handles ordinary horizontal narrowing).
 */
 @media (max-width: 1200px), (max-aspect-ratio: 159/100) {
+  /* Photo first, text underneath: nothing is layered over the photo, so the
+     whole physique stays visible on every screen. */
   .funnel-hero {
-    min-height: 110svh;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
   }
 
   .funnel-hero-slideshow-desktop {
@@ -833,33 +837,28 @@ form .btn { border: 0; cursor: pointer; }
 
   .funnel-hero-slideshow-mobile {
     display: block;
-  }
-
-  .funnel-hero-photo {
-    object-position: center 15%;
-  }
-
-  /* The image files themselves are pre-cropped (edge-to-edge framing, cut
-     around knee-level) - see assets/hero-slides-mobile/. No runtime
-     cropping/scaling logic here at all, so there's nothing that can be
-     computed differently on a real device than in an emulator: the browser
-     just renders each file at its own exact aspect ratio, full width. */
-  .funnel-hero-slideshow-mobile .slide {
-    inset: 0 auto auto 0;
+    position: relative;
+    inset: auto;
     width: 100%;
-    height: auto;
+    aspect-ratio: 0.68;
+    /* On short screens, shrink the photo to fit below the header instead of
+       letting the legs fall off the bottom of the first screen. */
+    max-height: calc(100svh - 78px);
+  }
+
+  /* contain, never cover: the full image is always shown. */
+  .funnel-hero-slideshow-mobile .slide {
+    object-fit: contain;
+    object-position: center top;
   }
 
   .funnel-hero-overlay {
-    background-image: none;
-    background:
-      linear-gradient(180deg, rgba(5, 8, 15, 0) 0%, rgba(5, 8, 15, 0.25) 45%, rgba(5, 8, 15, 0.85) 53%, #05080f 62%, #05080f 100%);
+    display: none;
   }
 
   .funnel-hero-content {
     width: 100%;
-    padding: 0 1.2rem 2rem;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    padding: 1.25rem 1.2rem 2rem;
   }
 
   .hero-text {
