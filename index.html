@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="I'm Justin Kim, a natural bodybuilder and 1:1 physique coach. I help you build muscle, lose fat, and get in the best shape of your life, without letting fitness take over your life.">
   <meta name="twitter:image" content="https://jhkstyle6.github.io/jhkfit-website/assets/justin-kim/16x9%20website%20cover%20photo%201.jpg">
 
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
   <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
 
   <script type="application/ld+json">
@@ -90,9 +90,6 @@
     <section class="funnel-video">
       <div class="video-shell" id="introVideoShell">
         <video class="video-player" autoplay muted loop playsinline preload="auto"></video>
-        <button class="video-play-button" type="button" aria-label="Play video" hidden>
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        </button>
         <div class="video-overlay-text">
           <h2 class="video-stats">6 SHOWS &middot; 2&times; OVERALL CHAMPION &middot; 4&times; 1ST PLACE</h2>
         </div>
@@ -389,7 +386,6 @@
       var shell = document.getElementById('introVideoShell');
       if (!shell) return;
       var video = shell.querySelector('.video-player');
-      var playButton = shell.querySelector('.video-play-button');
       var desktopSrc = 'assets/justin-kim/intro-video-desktop.mp4';
       var mobileSrc = 'assets/justin-kim/intro-video-mobile.mp4';
       var breakpoint = 900;
@@ -399,21 +395,18 @@
       // video.src explicitly instead - on load and on every resize.
       var isMobile = null;
 
-      function tryPlay() {
+      // The reel has no controls, so it restarts itself. If a phone blocks
+      // autoplay (e.g. iOS Low Power Mode), the first tap or scroll starts it.
+      function keepPlaying() {
+        if (!video.paused || document.hidden) return;
+        video.muted = true;
         var attempt = video.play();
-        if (attempt !== undefined) {
-          attempt.then(function () {
-            playButton.hidden = true;
-          }).catch(function () {
-            playButton.hidden = false;
-          });
-        }
+        if (attempt !== undefined) attempt.catch(function () {});
       }
 
       function setSrc(toMobile) {
         if (toMobile === isMobile) return;
         isMobile = toMobile;
-        var wasPlaying = !video.paused;
         shell.classList.add('is-switching');
         video.addEventListener('loadeddata', function onLoaded() {
           video.removeEventListener('loadeddata', onLoaded);
@@ -421,17 +414,18 @@
         });
         video.src = toMobile ? mobileSrc : desktopSrc;
         video.load();
-        if (wasPlaying) {
-          tryPlay();
-        }
+        keepPlaying();
       }
 
-      playButton.addEventListener('click', function () {
-        tryPlay();
+      ['canplay', 'pause'].forEach(function (name) {
+        video.addEventListener(name, keepPlaying);
+      });
+      document.addEventListener('visibilitychange', keepPlaying);
+      ['touchstart', 'touchend', 'click', 'scroll'].forEach(function (name) {
+        window.addEventListener(name, keepPlaying, { passive: true });
       });
 
       setSrc(window.innerWidth <= breakpoint);
-      tryPlay();
 
       var resizeTimer;
       window.addEventListener('resize', function () {

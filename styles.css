@@ -449,29 +449,6 @@ form .btn { border: 0; cursor: pointer; }
   pointer-events: none;
 }
 
-.video-play-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
-  border: 0;
-  background: rgba(255,255,255,0.96);
-  color: #0d1526;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
-  cursor: pointer;
-}
-
-.video-play-button[hidden] {
-  display: none;
-}
-
 .video-overlay-text {
   position: absolute;
   top: 50%;
@@ -511,19 +488,6 @@ form .btn { border: 0; cursor: pointer; }
   }
 }
 
-
-.video-play-button svg {
-  margin-left: 4px;
-}
-
-.video-play-button:hover {
-  transform: translate(-50%, -50%) scale(1.06);
-  background: #fff;
-}
-
-.video-shell.is-playing .video-play-button {
-  display: none;
-}
 
 .video-shell-overlay {
   position: absolute;
